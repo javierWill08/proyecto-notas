@@ -1,0 +1,134 @@
+# Tareas técnicas: API de notas
+
+Cada tarea se trabaja en la rama indicada y se integra mediante pull request a
+`main`. Completar y fusionar una tarea antes de comenzar la siguiente.
+
+## T-01: Configurar repositorio GitHub existente
+
+- **Rama:** `feature/T-01-repositorio-github`
+- **Repositorio:** [javierWill08/proyecto-notas](https://github.com/javierWill08/proyecto-notas).
+- **Dependencia:** repositorio remoto ya creado.
+- [ ] Verificar el remoto, acceso y rama principal del repositorio.
+- [ ] Confirmar nombre, propietario y visibilidad del repositorio.
+- [ ] Configurar descripción y rama principal `main`, si aún no está configurada.
+- [ ] Establecer protección/revisión de `main` según permisos disponibles.
+- [ ] Documentar que cada tarea requiere su propia rama y pull request.
+- **Validación:** el checkout local apunta al repositorio indicado y puede
+  abrirse un pull request desde una rama de tarea hacia `main`; no se requieren
+  secretos dentro del repositorio.
+
+## T-02: Incorporar dependencias y lockfile
+
+- **Rama:** `feature/T-02-lockfile-dependencias`
+- **Dependencia:** T-01 integrada.
+- [ ] Añadir Jest y `jest-junit` como `devDependencies`.
+- [ ] Configurar scripts npm para ejecutar pruebas y cobertura.
+- [ ] Generar y versionar `package-lock.json`.
+- [ ] Ignorar `node_modules/`, `coverage/`, `reports/` y artefactos Sonar.
+- [ ] Verificar instalación limpia con `npm ci` usando Node.js 24.
+- **Validación:** `npm ci` termina correctamente y el lockfile no cambia.
+
+## T-03: Ampliar pruebas, JUnit y cobertura
+
+- **Rama:** `feature/T-03-pruebas-junit-coverage`
+- **Dependencia:** T-02 integrada.
+- [ ] Probar media, redondeo, notas inválidas y lista vacía.
+- [ ] Probar límites 0/10 y los umbrales de aprobado y categorías.
+- [ ] Probar `/`, `/media`, `/calificacion`, rutas no existentes y métodos no
+  permitidos.
+- [ ] Probar respuestas 400 y el contenido JSON de errores.
+- [ ] Configurar JUnit XML en `reports/junit.xml`.
+- [ ] Generar LCOV y reporte HTML en `coverage/`.
+- [ ] Aplicar umbral global de 80 % para statements, branches, functions y
+  lines.
+- [ ] Cerrar el servidor HTTP de prueba y evitar puertos fijos.
+- **Validación:** la suite pasa; JUnit es XML válido; existen LCOV/HTML y se
+  satisfacen todos los umbrales.
+
+## T-04: Configurar Sonar
+
+- **Rama:** `feature/T-04-configurar-sonar`
+- **Dependencia:** T-03 integrada y proveedor/URL/clave de proyecto acordados.
+- [ ] Añadir la configuración Sonar con fuente `src/` y pruebas `tests/`.
+- [ ] Configurar la importación de `coverage/lcov.info`.
+- [ ] Excluir `node_modules/`, `coverage/` y `reports/` de fuentes analizadas.
+- [ ] Documentar cómo ejecutar el análisis y suministrar el token desde el
+  entorno.
+- [ ] Ejecutar análisis si el servicio y credenciales están disponibles.
+- **Validación:** la configuración reconoce el LCOV de T-03 y no contiene
+  credenciales. Si el servicio no está disponible, registrar el análisis
+  remoto como pendiente y validar localmente los parámetros disponibles.
+
+## T-05: Dockerizar la API
+
+- **Rama:** `feature/T-05-imagen-docker`
+- **Dependencia:** T-04 integrada y pruebas locales de T-03 satisfactorias.
+- [ ] Añadir Dockerfile basado en Node.js 24.
+- [ ] Añadir `.dockerignore` para fuentes locales y artefactos generados que no
+  necesite runtime.
+- [ ] Instalar con `npm ci` y definir ejecución con `node src/server.js`.
+- [ ] Configurar el puerto 3000 y respetar `PORT`.
+- [ ] Construir la imagen `api-notas:local`.
+- [ ] Ejecutar contenedor y comprobar `/` y `/media?notas=5,7,9`.
+- [ ] Verificar que la imagen no contiene `tests/`, `coverage/`, `reports/` ni
+  herramientas de desarrollo.
+- **Validación:**
+
+  ```bash
+  docker build -t api-notas:local .
+  docker run --rm -p 3000:3000 api-notas:local
+  ```
+
+  En otra terminal, comprobar que el endpoint raíz y el cálculo de media
+  devuelven HTTP 200 y los JSON esperados.
+
+## T-06: Automatizar CI con Jenkins y GitHub Actions
+
+- **Rama:** `feature/T-06-pipelines-ci`
+- **Dependencia:** T-01 a T-05 integradas; Sonar y la integración Jenkins/GitHub
+  disponibles.
+- [ ] Crear `.github/workflows/ci.yml` con triggers para pull requests a
+  `main` y pushes a `main`.
+- [ ] Crear `Jenkinsfile` con el mismo flujo y asegurar checkout del commit
+  evaluado.
+- [ ] En ambos pipelines, usar Node.js 24, `npm ci` y ejecutar pruebas con
+  cobertura y reporte JUnit.
+- [ ] Publicar o archivar JUnit y cobertura también cuando falle una etapa
+  posterior.
+- [ ] Ejecutar Sonar y fallar el pipeline si no se cumple el quality gate.
+- [ ] Construir la imagen Docker y ejecutar smoke tests HTTP sobre `/` y
+  `/media?notas=5,7,9`.
+- [ ] Garantizar la limpieza del contenedor después de las pruebas, también
+  ante fallos.
+- [ ] En pull requests, no iniciar sesión ni publicar imágenes en Docker Hub.
+- [ ] En pushes a `main`, tras superar todas las validaciones, publicar desde
+  ambos pipelines `DOCKERHUB_NAMESPACE/api-notas:<commit-sha>` y
+  `DOCKERHUB_NAMESPACE/api-notas:latest`.
+- [ ] Guardar credenciales de Sonar y Docker Hub exclusivamente en los
+  almacenes de GitHub Actions y Jenkins.
+- [ ] Configurar y probar el webhook/integración Jenkins con GitHub.
+- [ ] No desplegar la aplicación desde estos pipelines.
+- [ ] Documentar los checks que deben proteger la rama `main`.
+- **Validación:** ambos sistemas ejecutan las mismas etapas y reportan éxito
+  únicamente cuando pruebas, quality gate y smoke test pasan; un fallo debe
+  bloquear el merge cuando estén habilitados los checks requeridos. Después de
+  una ejecución exitosa en `main`, verificar que ambas etiquetas pueden
+  descargarse desde Docker Hub. Ningún PR publica imágenes.
+
+## D-01: Decidir uso de IaC (pendiente)
+
+- **Estado:** pendiente de decisión; no es una tarea de implementación
+  aprobada.
+- **Decidir:** si se usará IaC, para qué recursos y en qué fase.
+- **Candidatos a evaluar:** Jenkins/agentes, Sonar, configuración de GitHub,
+  registro de imágenes o infraestructura de despliegue.
+- **Restricción:** no añadir Terraform, Ansible u otra herramienta IaC antes
+  de aprobar el alcance.
+
+## Cierre
+
+La iniciativa CI termina cuando T-01 a T-06 están integradas, se cumplen los
+criterios CA-01 a CA-13 de la especificación y el README describe los flujos
+locales y automatizados. D-01 puede permanecer pendiente sin bloquear la
+entrega de CI; si IaC se aprueba, deberá planificarse como una tarea y rama
+separadas.
