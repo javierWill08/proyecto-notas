@@ -48,9 +48,10 @@ npm run test:coverage
 ```
 
 Jest y `jest-junit` se declaran como dependencias de desarrollo. La cobertura
-se genera en `coverage/`; su umbral y la configuración del reporte JUnit se
-completarán en la siguiente tarea técnica. `node_modules/`, `coverage/`,
-`reports/` y los artefactos Sonar se excluyen de Git.
+se genera en `coverage/` (LCOV y HTML) y debe alcanzar al menos el 80 % en
+líneas, funciones, ramas y sentencias. El reporte JUnit se guarda en
+`reports/junit.xml`. Las pruebas HTTP utilizan un puerto efímero. `node_modules/`,
+`coverage/`, `reports/` y los artefactos Sonar se excluyen de Git.
 
 ## Especificación guiada por diseño (SDD)
 
