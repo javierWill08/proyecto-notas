@@ -71,8 +71,9 @@ desarrollada en su propia rama y revisada mediante pull request.
   reportes de cobertura en formato LCOV y HTML.
 - **RF-06:** La cobertura debe incluir el código de `src/` y cumplir el umbral
   global definido en esta especificación.
-- **RF-07:** Sonar debe importar el reporte LCOV generado por Jest y analizar
-  el código fuente y las pruebas sin incluir artefactos generados.
+- **RF-07:** SonarCloud y SonarQube deben importar el reporte LCOV generado por
+  Jest y analizar el código fuente y las pruebas sin incluir artefactos
+  generados.
 - **RF-08:** La imagen Docker debe iniciar el servidor HTTP y atender las rutas
   documentadas.
 - **RF-09:** Jenkins y GitHub Actions deben automatizar el mismo flujo: checkout,
@@ -145,14 +146,15 @@ desarrollada en su propia rama y revisada mediante pull request.
   pruebas.
 - Debe importar `coverage/lcov.info` y excluir `coverage/`, `reports/` y
   `node_modules/` del análisis de fuentes.
-- Los tokens y URL/identificadores propios del servicio, cuando sean secretos,
-  se proporcionarán desde el entorno local o el sistema de CI, nunca desde un
-  archivo versionado.
-- La plataforma (SonarQube o SonarCloud), el identificador de proyecto y la
-  URL del servidor se confirmarán antes de ejecutar el análisis.
-- Ambos pipelines ejecutarán el análisis y validarán el quality gate para el
-  mismo cambio. Se configurará el análisis de pull request/branch para que los
-  resultados se asocien al cambio correcto.
+- Se utilizarán ambos servicios con esta distribución: GitHub Actions analizará
+  con SonarCloud y Jenkins analizará con SonarQube.
+- Cada servicio tendrá su proyecto, URL/organización, clave de proyecto y
+  token configurados para su plataforma. Los tokens se obtendrán del almacén
+  de secretos correspondiente y nunca se guardarán en archivos versionados.
+- Cada análisis debe importar el mismo LCOV del commit evaluado y validar el
+  quality gate configurado en su servicio.
+- Los dos resultados de calidad serán checks requeridos para integrar cambios
+  en `main`; deben asociarse al pull request o commit que corresponda.
 
 ### 6.4 Docker
 
@@ -173,7 +175,8 @@ desarrollada en su propia rama y revisada mediante pull request.
   1. Checkout del commit evaluado.
   2. Configurar Node.js 24 e instalar con `npm ci`.
   3. Ejecutar Jest, cobertura y reporter JUnit.
-  4. Ejecutar análisis Sonar e imponer el quality gate.
+  4. Ejecutar el análisis Sonar asignado e imponer su quality gate: SonarCloud
+     en GitHub Actions y SonarQube en Jenkins.
   5. Construir la imagen Docker.
   6. Arrancar la imagen y comprobar por HTTP `/` y
      `/media?notas=5,7,9`; detener y limpiar el contenedor incluso si falla la
@@ -189,7 +192,9 @@ desarrollada en su propia rama y revisada mediante pull request.
 - En GitHub Actions los reportes se publicarán como checks/artefactos; Jenkins
   publicará JUnit y archivará cobertura mediante sus pasos `post`, también
   cuando falle una etapa posterior.
-- Las credenciales Sonar y Docker Hub se obtendrán del almacén de secretos de
+- GitHub Actions usará un token de SonarCloud guardado como secret y Jenkins
+  usará la credencial/token de SonarQube de su almacén de credenciales. Las
+  credenciales de Docker Hub también se obtendrán del almacén de secretos de
   cada plataforma. El nombre/namespace del repositorio Docker Hub se
   configurará como valor no secreto.
 - Ambos pipelines publicarán la misma versión/tag del commit integrado. La
@@ -230,8 +235,9 @@ desarrollada en su propia rama y revisada mediante pull request.
 - **CA-04 — JUnit y cobertura:** la ejecución genera los tres artefactos
   indicados; JUnit es XML válido y la cobertura supera el 80 % en cada métrica
   global configurada.
-- **CA-05 — Sonar:** el análisis termina sin error de configuración, importa
-  el LCOV generado en la misma revisión y no requiere secretos versionados.
+- **CA-05 — Sonar:** SonarCloud y SonarQube terminan sus análisis sin errores
+  de configuración, importan el LCOV generado en la misma revisión y no
+  requieren secretos versionados.
 - **CA-06 — Imagen:** `docker build` termina correctamente y la imagen se
   ejecuta publicando el puerto 3000 del contenedor.
 - **CA-07 — Smoke test:** la instancia en Docker devuelve HTTP 200 para `/`,
@@ -248,9 +254,9 @@ desarrollada en su propia rama y revisada mediante pull request.
 - **CA-11 — Reportes CI:** JUnit y cobertura quedan publicados/archivados en
   cada ejecución, incluso cuando fallan las pruebas, siempre que la plataforma
   haya podido generar los archivos.
-- **CA-12 — Calidad y smoke test CI:** un quality gate Sonar fallido o un
-  smoke test HTTP fallido deja el pipeline en estado fallido y bloquea la
-  integración según la protección de rama.
+- **CA-12 — Calidad y smoke test CI:** un quality gate fallido en el servicio
+  asignado al pipeline o un smoke test HTTP fallido deja el pipeline en estado
+  fallido y bloquea la integración según la protección de rama.
 - **CA-13 — Publicación segura:** desde `main`, ambos pipelines publican
   `DOCKERHUB_NAMESPACE/api-notas:<commit-sha>` y
   `DOCKERHUB_NAMESPACE/api-notas:latest` únicamente después de pasar pruebas,
@@ -261,8 +267,7 @@ desarrollada en su propia rama y revisada mediante pull request.
 | Riesgo | Mitigación |
 |---|---|
 | El repositorio no puede crearse por falta de permisos | Confirmar acceso a la cuenta/organización GitHub antes de iniciar T-01 |
-| El proveedor Sonar no está definido | Acordar SonarQube o SonarCloud, URL e identificador antes de T-04 |
-| Los dos pipelines pueden producir análisis Sonar concurrentes | Asociar cada análisis a su branch/PR y exigir el resultado de ambos checks antes de integrar |
+| SonarCloud y SonarQube tienen configuración o quality gates diferentes | Configurar y validar cada servicio por separado y exigir ambos checks antes de integrar |
 | Los dos pipelines publican la misma etiqueta Docker Hub | Usar el mismo SHA/tag, publicar solo desde `main` y requerir que todas las validaciones pasen antes del push |
 | Jenkins no recibe eventos de GitHub | Configurar y probar la integración/webhook y sus credenciales antes de habilitar checks requeridos |
 | Credenciales de Docker Hub expuestas en un PR | Publicar solo desde `main`, proteger secretos y no exponerlos a PRs de forks |
@@ -275,7 +280,10 @@ desarrollada en su propia rama y revisada mediante pull request.
 
 - Nombre y visibilidad del repositorio GitHub, y si será personal o de una
   organización.
-- Servicio Sonar seleccionado, URL del servidor y clave de proyecto.
+- Organización/URL, clave de proyecto y token de SonarCloud; URL del servidor,
+  clave de proyecto y credencial de SonarQube.
+- Quality gate que se aplicará en cada servicio y correspondencia de sus
+  checks requeridos con la protección de `main`.
 - Umbral global inicial del 80 %: cualquier excepción debe aprobarse y quedar
   documentada.
 - **IaC:** decidir si se usará y para qué recursos/fase (por ejemplo, agentes

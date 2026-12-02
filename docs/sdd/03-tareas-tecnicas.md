@@ -53,16 +53,22 @@ Cada tarea se trabaja en la rama indicada y se integra mediante pull request a
 ## T-04: Configurar Sonar
 
 - **Rama:** `feature/T-04-configurar-sonar`
-- **Dependencia:** T-03 integrada y proveedor/URL/clave de proyecto acordados.
-- [ ] Añadir la configuración Sonar con fuente `src/` y pruebas `tests/`.
-- [ ] Configurar la importación de `coverage/lcov.info`.
+- **Dependencia:** T-03 integrada y asignación de servicios confirmada:
+  SonarCloud para GitHub Actions y SonarQube para Jenkins.
+- [ ] Configurar el análisis de SonarCloud para GitHub Actions.
+- [ ] Configurar el análisis de SonarQube para Jenkins.
+- [ ] En ambos análisis, definir `src/` como fuente, `tests/` como pruebas e
+  importar `coverage/lcov.info`.
 - [ ] Excluir `node_modules/`, `coverage/` y `reports/` de fuentes analizadas.
-- [ ] Documentar cómo ejecutar el análisis y suministrar el token desde el
-  entorno.
-- [ ] Ejecutar análisis si el servicio y credenciales están disponibles.
-- **Validación:** la configuración reconoce el LCOV de T-03 y no contiene
-  credenciales. Si el servicio no está disponible, registrar el análisis
-  remoto como pendiente y validar localmente los parámetros disponibles.
+- [ ] Guardar token de SonarCloud en GitHub Actions Secrets y credencial de
+  SonarQube en el almacén de Jenkins.
+- [ ] Documentar la ejecución local y mantener credenciales fuera del
+  repositorio.
+- [ ] Ejecutar cada análisis y validar el quality gate correspondiente si
+  ambos servicios y credenciales están disponibles.
+- **Validación:** cada servicio importa LCOV y asocia el análisis al commit/PR
+  correcto; no se versionan credenciales. Si un servicio no está disponible,
+  registrar ese análisis remoto como pendiente.
 
 ## T-05: Dockerizar la API
 
