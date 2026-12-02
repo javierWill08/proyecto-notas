@@ -21,12 +21,15 @@ Cada tarea se trabaja en la rama indicada y se integra mediante pull request a
 
 - **Rama:** `feature/T-02-lockfile-dependencias`
 - **Dependencia:** T-01 integrada.
-- [ ] Añadir Jest y `jest-junit` como `devDependencies`.
-- [ ] Configurar scripts npm para ejecutar pruebas y cobertura.
-- [ ] Generar y versionar `package-lock.json`.
-- [ ] Ignorar `node_modules/`, `coverage/`, `reports/` y artefactos Sonar.
-- [ ] Verificar instalación limpia con `npm ci` usando Node.js 24.
-- **Validación:** `npm ci` termina correctamente y el lockfile no cambia.
+- [x] Añadir Jest y `jest-junit` como `devDependencies`.
+- [x] Configurar scripts npm para ejecutar pruebas y cobertura.
+- [x] Generar y versionar `package-lock.json`.
+- [x] Ignorar `node_modules/`, `coverage/`, `reports/` y artefactos Sonar.
+- [x] Verificar instalación reproducible con `npm ci` usando Node.js 24.
+- **Validación:** completada con Node.js 24.23.0; `npm ci` termina
+  correctamente sin modificar el lockfile y `npm test` pasa (3 tests).
+  `npm run test:coverage` genera el reporte; los umbrales de cobertura se
+  incorporarán en T-03.
 
 ## T-03: Ampliar pruebas, JUnit y cobertura
 
