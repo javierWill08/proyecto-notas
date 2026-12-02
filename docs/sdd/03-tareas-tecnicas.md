@@ -35,18 +35,20 @@ Cada tarea se trabaja en la rama indicada y se integra mediante pull request a
 
 - **Rama:** `feature/T-03-pruebas-junit-coverage`
 - **Dependencia:** T-02 integrada.
-- [ ] Probar media, redondeo, notas inválidas y lista vacía.
-- [ ] Probar límites 0/10 y los umbrales de aprobado y categorías.
-- [ ] Probar `/`, `/media`, `/calificacion`, rutas no existentes y métodos no
+- [x] Probar media, redondeo, notas inválidas y lista vacía.
+- [x] Probar límites 0/10 y los umbrales de aprobado y categorías.
+- [x] Probar `/`, `/media`, `/calificacion`, rutas no existentes y métodos no
   permitidos.
-- [ ] Probar respuestas 400 y el contenido JSON de errores.
-- [ ] Configurar JUnit XML en `reports/junit.xml`.
-- [ ] Generar LCOV y reporte HTML en `coverage/`.
-- [ ] Aplicar umbral global de 80 % para statements, branches, functions y
+- [x] Probar respuestas 400 y el contenido JSON de errores.
+- [x] Configurar JUnit XML en `reports/junit.xml`.
+- [x] Generar LCOV y reporte HTML en `coverage/`.
+- [x] Aplicar umbral global de 80 % para statements, branches, functions y
   lines.
-- [ ] Cerrar el servidor HTTP de prueba y evitar puertos fijos.
-- **Validación:** la suite pasa; JUnit es XML válido; existen LCOV/HTML y se
-  satisfacen todos los umbrales.
+- [x] Cerrar el servidor HTTP de prueba y evitar puertos fijos.
+- **Validación:** completada con Node.js 24.23.0; 39 pruebas pasan en dos
+  suites. El XML JUnit es válido y existen `coverage/lcov.info` y
+  `coverage/lcov-report/index.html`. Cobertura: 95.91 % statements, 97.36 %
+  branches, 88.88 % functions y 97.67 % lines.
 
 ## T-04: Configurar Sonar
 
