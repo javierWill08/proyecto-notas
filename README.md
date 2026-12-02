@@ -38,7 +38,19 @@ La escala de calificaciones es la habitual: Suspenso (menos de 5), Aprobado (de 
 
 ## Tests
 
-En `tests/notas.test.js` hay tres tests de ejemplo escritos para Jest. El proyecto no incluye Jest ni su configuración: forma parte del trabajo.
+Se requiere Node.js 24. Instala las dependencias de forma reproducible y
+ejecuta las pruebas con:
+
+```bash
+npm ci
+npm test
+npm run test:coverage
+```
+
+Jest y `jest-junit` se declaran como dependencias de desarrollo. La cobertura
+se genera en `coverage/`; su umbral y la configuración del reporte JUnit se
+completarán en la siguiente tarea técnica. `node_modules/`, `coverage/`,
+`reports/` y los artefactos Sonar se excluyen de Git.
 
 ## Especificación guiada por diseño (SDD)
 
