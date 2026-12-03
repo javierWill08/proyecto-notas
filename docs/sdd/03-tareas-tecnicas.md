@@ -55,11 +55,15 @@ Cada tarea se trabaja en la rama indicada y se integra mediante pull request a
 - **Rama:** `feature/T-04-configurar-sonar`
 - **Dependencia:** T-03 integrada y asignación de servicios confirmada:
   SonarCloud para GitHub Actions y SonarQube para Jenkins.
+- [x] Crear `sonar-project.properties` con identificación local, rutas de
+  fuente/pruebas, importación de LCOV y exclusiones.
 - [ ] Configurar el análisis de SonarCloud para GitHub Actions.
 - [ ] Configurar el análisis de SonarQube para Jenkins.
-- [ ] En ambos análisis, definir `src/` como fuente, `tests/` como pruebas e
-  importar `coverage/lcov.info`.
-- [ ] Excluir `node_modules/`, `coverage/` y `reports/` de fuentes analizadas.
+- [x] Definir `src/` como fuente, `tests/` como pruebas e importar
+  `coverage/lcov.info` en la configuración común.
+- [x] Excluir `node_modules/`, `coverage/` y `reports/` de fuentes analizadas.
+- [ ] Proporcionar la organización/clave de SonarCloud y los ajustes propios de
+  cada servicio desde el pipeline, sin secretos en el archivo de propiedades.
 - [ ] Guardar token de SonarCloud en GitHub Actions Secrets y credencial de
   SonarQube en el almacén de Jenkins.
 - [ ] Documentar la ejecución local y mantener credenciales fuera del
