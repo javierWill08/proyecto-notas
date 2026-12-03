@@ -148,6 +148,11 @@ desarrollada en su propia rama y revisada mediante pull request.
   `node_modules/` del análisis de fuentes.
 - Se utilizarán ambos servicios con esta distribución: GitHub Actions analizará
   con SonarCloud y Jenkins analizará con SonarQube.
+- La configuración compartida establece SonarQube local en
+  `http://localhost:9000` con la clave `proyecto-notas`. Los pipelines deben
+  sobrescribir URL, organización y/o clave cuando sus valores difieran; en
+  particular, Jenkins debe usar una URL de SonarQube accesible desde su agente
+  y GitHub Actions debe apuntar a SonarCloud.
 - Cada servicio tendrá su proyecto, URL/organización, clave de proyecto y
   token configurados para su plataforma. Los tokens se obtendrán del almacén
   de secretos correspondiente y nunca se guardarán en archivos versionados.
@@ -280,10 +285,11 @@ desarrollada en su propia rama y revisada mediante pull request.
 
 - Nombre y visibilidad del repositorio GitHub, y si será personal o de una
   organización.
-- Organización/URL, clave de proyecto y token de SonarCloud; URL del servidor,
-  clave de proyecto y credencial de SonarQube.
-- Quality gate que se aplicará en cada servicio y correspondencia de sus
-  checks requeridos con la protección de `main`.
+- Organización/clave de proyecto/token de SonarCloud; URL de SonarQube
+  accesible desde Jenkins y credencial/token que Jenkins utilizará.
+- Quality gate de SonarCloud y correspondencia de los checks de ambos
+  servicios con la protección de `main` (SonarQube local muestra el gate
+  predeterminado `Sonar way`).
 - Umbral global inicial del 80 %: cualquier excepción debe aprobarse y quedar
   documentada.
 - **IaC:** decidir si se usará y para qué recursos/fase (por ejemplo, agentes

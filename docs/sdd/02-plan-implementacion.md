@@ -67,8 +67,11 @@ Definir en ambos servicios la fuente `src/`, las pruebas `tests/`, las
 exclusiones de artefactos y la importación de `coverage/lcov.info`. Documentar
 la ejecución local independiente de cada análisis y guardar sus tokens en los
 almacenes de secretos/credenciales correspondientes. No ejecutar el análisis
-remoto definitivo hasta disponer de organización/URL, claves de proyecto,
-servidor y credenciales para ambos servicios.
+remoto definitivo hasta disponer de organización/clave de proyecto/token para
+SonarCloud y de URL de SonarQube accesible desde Jenkins y su token. La
+configuración local ya apunta a `http://localhost:9000`, con clave
+`proyecto-notas` y quality gate predeterminado `Sonar way`; los pipelines deben
+sobrescribir los valores del servidor cuando corresponda.
 
 **Salida:** SonarCloud y SonarQube analizan el proyecto, importan el mismo
 reporte de cobertura generado por T-03 y validan cada uno su quality gate.
@@ -142,6 +145,7 @@ Confirmar además:
   `main` y después de superar las validaciones.
 - No se versionaron secretos ni artefactos generados.
 
-Ejecutar `npx sonar-scanner` por separado para cada servicio, indicando en cada
-ejecución su URL/organización y clave de proyecto, y proporcionando su token
-desde el entorno. SonarCloud se usa en GitHub Actions y SonarQube en Jenkins.
+Ejecutar `npx sonar-scanner` localmente contra el SonarQube configurado en
+`sonar-project.properties`. Para CI, sobrescribir URL/organización y clave de
+proyecto según el servicio asignado y proporcionar los tokens desde el entorno.
+SonarCloud se usa en GitHub Actions y SonarQube en Jenkins.
