@@ -1,0 +1,11 @@
+.git
+.github
+.scannerwork
+.sonar
+coverage
+docs
+node_modules
+reports
+tests
+.env*
+*.log

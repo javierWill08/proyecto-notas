@@ -85,14 +85,15 @@ Cada tarea se trabaja en la rama indicada y se integra mediante pull request a
 
 - **Rama:** `feature/T-05-imagen-docker`
 - **Dependencia:** T-04 integrada y pruebas locales de T-03 satisfactorias.
-- [ ] Añadir Dockerfile basado en Node.js 24.
-- [ ] Añadir `.dockerignore` para fuentes locales y artefactos generados que no
+- [x] Añadir Dockerfile basado en Node.js 24.
+- [x] Añadir `.dockerignore` para fuentes locales y artefactos generados que no
   necesite runtime.
-- [ ] Instalar con `npm ci` y definir ejecución con `node src/server.js`.
-- [ ] Configurar el puerto 3000 y respetar `PORT`.
-- [ ] Construir la imagen `api-notas:local`.
-- [ ] Ejecutar contenedor y comprobar `/` y `/media?notas=5,7,9`.
-- [ ] Verificar que la imagen no contiene `tests/`, `coverage/`, `reports/` ni
+- [x] Instalar con `npm ci --omit=dev` y definir ejecución con
+  `node src/server.js`.
+- [x] Configurar el puerto 3000 y respetar `PORT`.
+- [x] Construir la imagen `api-notas:local`.
+- [x] Ejecutar contenedor y comprobar `/` y `/media?notas=5,7,9`.
+- [x] Verificar que la imagen no contiene `tests/`, `coverage/`, `reports/` ni
   herramientas de desarrollo.
 - **Validación:**
 
