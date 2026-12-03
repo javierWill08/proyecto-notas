@@ -1,0 +1,128 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  test:
+    name: Test / coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout evaluated commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests and generate reports
+        run: npm run test:coverage
+
+      - name: Archive JUnit and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-${{ github.run_id }}
+          path: |
+            reports/junit.xml
+            coverage/lcov.info
+            coverage/lcov-report/
+          if-no-files-found: warn
+
+  sonar:
+    name: SonarCloud
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout evaluated commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download test and coverage reports
+        uses: actions/download-artifact@v4
+        with:
+          name: test-reports-${{ github.run_id }}
+          path: .
+
+      - name: Analyze with SonarCloud and enforce quality gate
+        uses: SonarSource/sonarqube-scan-action@v6
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >-
+            -Dsonar.host.url=https://sonarcloud.io
+            -Dsonar.organization=jviacode
+            -Dsonar.projectKey=jviacode_proyecto-notas
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=300
+
+  docker:
+    name: Docker / smoke, Trivy and publish
+    needs: sonar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout evaluated commit
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24 for smoke-test assertions
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Build Docker image
+        run: docker build --tag "api-notas:${GITHUB_SHA}" .
+
+      - name: Smoke test Docker image
+        run: sh scripts/docker-smoke-test.sh "api-notas:${GITHUB_SHA}"
+
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: "api-notas:${{ github.sha }}"
+          format: table
+          exit-code: "1"
+          ignore-unfixed: "false"
+          vuln-type: os,library
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          version: v0.77.0
+
+      - name: Check Docker Hub namespace configuration
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          DOCKERHUB_NAMESPACE: ${{ vars.DOCKERHUB_NAMESPACE }}
+        run: test -n "$DOCKERHUB_NAMESPACE"
+
+      - name: Log in to Docker Hub
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Publish Docker image
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          DOCKERHUB_NAMESPACE: ${{ vars.DOCKERHUB_NAMESPACE }}
+        run: |
+          docker tag "api-notas:${GITHUB_SHA}" "$DOCKERHUB_NAMESPACE/api-notas:${GITHUB_SHA}"
+          docker tag "api-notas:${GITHUB_SHA}" "$DOCKERHUB_NAMESPACE/api-notas:latest"
+          docker push "$DOCKERHUB_NAMESPACE/api-notas:${GITHUB_SHA}"
+          docker push "$DOCKERHUB_NAMESPACE/api-notas:latest"
