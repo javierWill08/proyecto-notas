@@ -66,12 +66,13 @@ Configurar análisis con SonarCloud en GitHub Actions y SonarQube en Jenkins.
 Definir en ambos servicios la fuente `src/`, las pruebas `tests/`, las
 exclusiones de artefactos y la importación de `coverage/lcov.info`. Documentar
 la ejecución local independiente de cada análisis y guardar sus tokens en los
-almacenes de secretos/credenciales correspondientes. No ejecutar el análisis
-remoto definitivo hasta disponer de organización/clave de proyecto/token para
-SonarCloud y de URL de SonarQube accesible desde Jenkins y su token. La
-configuración local ya apunta a `http://localhost:9000`, con clave
-`proyecto-notas` y quality gate predeterminado `Sonar way`; los pipelines deben
-sobrescribir los valores del servidor cuando corresponda.
+almacenes de secretos/credenciales correspondientes. SonarCloud ya tiene el
+proyecto `jviacode_proyecto-notas` en la organización `jviacode`; falta
+confirmar el resultado del quality gate, que aparece `Not computed` en la
+captura. SonarQube local está en `http://localhost:9000`, con clave
+`proyecto-notas` y quality gate predeterminado `Sonar way`. Jenkins debe usar
+una URL de SonarQube accesible desde su agente. Los pipelines sobrescribirán
+host/organización/clave cuando corresponda.
 
 **Salida:** SonarCloud y SonarQube analizan el proyecto, importan el mismo
 reporte de cobertura generado por T-03 y validan cada uno su quality gate.

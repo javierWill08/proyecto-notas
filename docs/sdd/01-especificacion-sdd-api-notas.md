@@ -153,6 +153,10 @@ desarrollada en su propia rama y revisada mediante pull request.
   sobrescribir URL, organización y/o clave cuando sus valores difieran; en
   particular, Jenkins debe usar una URL de SonarQube accesible desde su agente
   y GitHub Actions debe apuntar a SonarCloud.
+- El proyecto SonarCloud está creado en la organización `jviacode`, con clave
+  `jviacode_proyecto-notas` y URL `https://sonarcloud.io`. La captura muestra
+  el estado de quality gate como `Not computed`; su resultado debe verificarse
+  en la siguiente ejecución del análisis.
 - Cada servicio tendrá su proyecto, URL/organización, clave de proyecto y
   token configurados para su plataforma. Los tokens se obtendrán del almacén
   de secretos correspondiente y nunca se guardarán en archivos versionados.
@@ -285,11 +289,11 @@ desarrollada en su propia rama y revisada mediante pull request.
 
 - Nombre y visibilidad del repositorio GitHub, y si será personal o de una
   organización.
-- Organización/clave de proyecto/token de SonarCloud; URL de SonarQube
-  accesible desde Jenkins y credencial/token que Jenkins utilizará.
-- Quality gate de SonarCloud y correspondencia de los checks de ambos
-  servicios con la protección de `main` (SonarQube local muestra el gate
-  predeterminado `Sonar way`).
+- Token de SonarCloud; URL de SonarQube accesible desde Jenkins y
+  credencial/token que Jenkins utilizará.
+- Ejecutar el primer análisis de SonarCloud y validar su quality gate; definir
+  la correspondencia de los checks con la protección de `main` (SonarQube
+  local muestra el gate predeterminado `Sonar way`).
 - Umbral global inicial del 80 %: cualquier excepción debe aprobarse y quedar
   documentada.
 - **IaC:** decidir si se usará y para qué recursos/fase (por ejemplo, agentes
