@@ -30,7 +30,7 @@ request propios, desglosada en
 ### T-01: Configurar repositorio GitHub existente
 
 Utilizar el repositorio existente
-[javierWill08/proyecto-notas](https://github.com/javierWill08/proyecto-notas).
+[jviacode/proyecto-notas](https://github.com/jviacode/proyecto-notas).
 Verificar la rama principal y utilizar una rama de tarea para la configuración
 restante: descripción, instrucciones mínimas de contribución, reglas de
 protección disponibles y revisión por pull request. No incluir tokens ni

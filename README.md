@@ -59,7 +59,7 @@ La especificación y el plan de trabajo para el repositorio GitHub, las
 dependencias, Jest/JUnit, cobertura, Sonar y Docker se encuentran en
 [`docs/sdd/`](docs/sdd/):
 
-- Repositorio remoto: [javierWill08/proyecto-notas](https://github.com/javierWill08/proyecto-notas)
+- Repositorio remoto: [jviacode/proyecto-notas](https://github.com/jviacode/proyecto-notas)
 - [Especificación SDD de la API](docs/sdd/01-especificacion-sdd-api-notas.md)
 - [Plan de implementación](docs/sdd/02-plan-implementacion.md)
 - [Tareas técnicas y ramas](docs/sdd/03-tareas-tecnicas.md)

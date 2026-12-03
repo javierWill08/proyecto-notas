@@ -6,7 +6,7 @@ Cada tarea se trabaja en la rama indicada y se integra mediante pull request a
 ## T-01: Configurar repositorio GitHub existente
 
 - **Rama:** `feature/T-01-repositorio-github`
-- **Repositorio:** [javierWill08/proyecto-notas](https://github.com/javierWill08/proyecto-notas).
+- **Repositorio:** [jviacode/proyecto-notas](https://github.com/jviacode/proyecto-notas).
 - **Dependencia:** repositorio remoto ya creado.
 - [ ] Verificar el remoto, acceso y rama principal del repositorio.
 - [ ] Confirmar nombre, propietario y visibilidad del repositorio.

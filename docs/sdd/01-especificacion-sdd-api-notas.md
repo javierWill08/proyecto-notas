@@ -13,7 +13,7 @@ desarrollada en su propia rama y revisada mediante pull request.
 
 ## 2. Estado actual
 
-- Repositorio GitHub creado: [javierWill08/proyecto-notas](https://github.com/javierWill08/proyecto-notas).
+- Repositorio GitHub creado: [jviacode/proyecto-notas](https://github.com/jviacode/proyecto-notas).
 - Pendiente verificar la rama principal, reglas de protección y acceso del
   checkout local al remoto.
 - API HTTP implementada con módulos nativos de Node.js.
@@ -218,7 +218,7 @@ desarrollada en su propia rama y revisada mediante pull request.
 ## 7. Flujo de trabajo GitHub
 
 1. Utilizar el repositorio remoto
-   [javierWill08/proyecto-notas](https://github.com/javierWill08/proyecto-notas)
+   [jviacode/proyecto-notas](https://github.com/jviacode/proyecto-notas)
    ya creado; verificar que su rama principal sea `main` antes de abrir el
    primer pull request.
 2. No realizar cambios de implementación directamente sobre `main`.
