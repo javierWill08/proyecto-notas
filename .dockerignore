@@ -6,6 +6,7 @@ coverage
 docs
 node_modules
 reports
+scripts
 tests
 .env*
 *.log

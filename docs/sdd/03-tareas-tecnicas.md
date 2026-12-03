@@ -110,33 +110,44 @@ Cada tarea se trabaja en la rama indicada y se integra mediante pull request a
 - **Rama:** `feature/T-06-pipelines-ci`
 - **Dependencia:** T-01 a T-05 integradas; Sonar y la integración Jenkins/GitHub
   disponibles.
-- [ ] Crear `.github/workflows/ci.yml` con triggers para pull requests a
+- [x] Crear `.github/workflows/ci.yml` con triggers para pull requests a
   `main` y pushes a `main`.
-- [ ] Crear `Jenkinsfile` con el mismo flujo y asegurar checkout del commit
+- [x] Separar GitHub Actions en jobs dependientes para pruebas, SonarCloud y
+  Docker, cada uno en un runner independiente.
+- [x] Crear `Jenkinsfile` con el mismo flujo y asegurar checkout del commit
   evaluado.
-- [ ] En ambos pipelines, usar Node.js 24, `npm ci` y ejecutar pruebas con
+- [x] En ambos pipelines, usar Node.js 24, `npm ci` y ejecutar pruebas con
   cobertura y reporte JUnit.
-- [ ] Publicar o archivar JUnit y cobertura también cuando falle una etapa
+- [x] Publicar o archivar JUnit y cobertura también cuando falle una etapa
   posterior.
-- [ ] Ejecutar Sonar y fallar el pipeline si no se cumple el quality gate.
-- [ ] Construir la imagen Docker y ejecutar smoke tests HTTP sobre `/` y
+- [x] Ejecutar Sonar y fallar el pipeline si no se cumple el quality gate.
+- [x] Construir la imagen Docker y ejecutar smoke tests HTTP sobre `/` y
   `/media?notas=5,7,9`.
-- [ ] Garantizar la limpieza del contenedor después de las pruebas, también
+- [x] Escanear la imagen con Trivy 0.77.0 en ambos pipelines y bloquear la
+  publicación ante vulnerabilidades HIGH o CRITICAL, incluyendo las que no
+  tienen fix disponible.
+- [x] Garantizar la limpieza del contenedor después de las pruebas, también
   ante fallos.
-- [ ] En pull requests, no iniciar sesión ni publicar imágenes en Docker Hub.
-- [ ] En pushes a `main`, tras superar todas las validaciones, publicar desde
+- [x] En pull requests, no iniciar sesión ni publicar imágenes en Docker Hub.
+- [x] En pushes a `main`, tras superar todas las validaciones, publicar desde
   ambos pipelines `DOCKERHUB_NAMESPACE/api-notas:<commit-sha>` y
   `DOCKERHUB_NAMESPACE/api-notas:latest`.
-- [ ] Guardar credenciales de Sonar y Docker Hub exclusivamente en los
+- [x] Guardar credenciales de Sonar y Docker Hub exclusivamente en los
   almacenes de GitHub Actions y Jenkins.
 - [ ] Configurar y probar el webhook/integración Jenkins con GitHub.
-- [ ] No desplegar la aplicación desde estos pipelines.
-- [ ] Documentar los checks que deben proteger la rama `main`.
+- [x] No desplegar la aplicación desde estos pipelines.
+- [x] Documentar los checks que deben proteger la rama `main`.
 - **Validación:** ambos sistemas ejecutan las mismas etapas y reportan éxito
-  únicamente cuando pruebas, quality gate y smoke test pasan; un fallo debe
-  bloquear el merge cuando estén habilitados los checks requeridos. Después de
-  una ejecución exitosa en `main`, verificar que ambas etiquetas pueden
-  descargarse desde Docker Hub. Ningún PR publica imágenes.
+  únicamente cuando pruebas, quality gate, smoke test y análisis Trivy pasan;
+  un fallo debe bloquear el merge cuando estén habilitados los checks
+  requeridos. Después de una ejecución exitosa en `main`, verificar que ambas
+  etiquetas pueden descargarse desde Docker Hub. Ningún PR publica imágenes.
+- **Estado de validación externa:** los pipelines y el smoke test compartido
+  están implementados. La imagen local pasó el escaneo Trivy con el umbral
+  configurado. Falta configurar los secretos/credenciales, los servidores y
+  webhooks de Jenkins/SonarQube, y el namespace de Docker Hub; hasta entonces
+  no se pueden verificar los quality gates remotos ni la publicación de las
+  etiquetas.
 
 ## D-01: Decidir uso de IaC (pendiente)
 

@@ -39,8 +39,9 @@ desarrollada en su propia rama y revisada mediante pull request.
   cobertura.
 - Incorporar la configuración necesaria para analizar el proyecto con Sonar.
 - Crear y validar una imagen Docker ejecutable de la API.
-- Automatizar instalación, pruebas, análisis Sonar y build/smoke test Docker
-  mediante pipelines equivalentes de Jenkins y GitHub Actions.
+- Automatizar instalación, pruebas, análisis Sonar, build/smoke test Docker y
+  análisis de vulnerabilidades de la imagen con Trivy mediante pipelines
+  equivalentes de Jenkins y GitHub Actions.
 - Publicar la imagen validada en Docker Hub desde ambos pipelines cuando los
   cambios se integren en `main`.
 - Actualizar la documentación de instalación, pruebas, análisis y ejecución.
@@ -78,7 +79,7 @@ desarrollada en su propia rama y revisada mediante pull request.
   documentadas.
 - **RF-09:** Jenkins y GitHub Actions deben automatizar el mismo flujo: checkout,
   instalación reproducible, pruebas con reportes, análisis Sonar con control
-  de calidad, construcción de imagen y smoke test.
+  de calidad, construcción de imagen, smoke test y análisis Trivy.
 - **RF-10:** Los pipelines deben ejecutarse para pull requests dirigidos a
   `main` y para cambios integrados en `main`. Los pull requests solo validan;
   tras un cambio en `main`, ambos pipelines publican la imagen validada en
@@ -87,7 +88,7 @@ desarrollada en su propia rama y revisada mediante pull request.
   cobertura aunque fallen las pruebas, cuando la plataforma lo permita.
 - **RF-12:** La imagen publicada debe etiquetarse con el SHA completo del
   commit y con `latest`; solo se publicará si pruebas, quality gate, build y
-  smoke test finalizan correctamente.
+  smoke test y escaneo Trivy finalizan correctamente.
 
 ## 5. Requisitos no funcionales
 
@@ -190,6 +191,9 @@ desarrollada en su propia rama y revisada mediante pull request.
   6. Arrancar la imagen y comprobar por HTTP `/` y
      `/media?notas=5,7,9`; detener y limpiar el contenedor incluso si falla la
      validación.
+  7. Escanear la imagen con Trivy 0.77.0 para vulnerabilidades de sistema
+     operativo y librerías; fallar ante severidad HIGH o CRITICAL, incluso si
+     no hay una corrección disponible.
 - Se ejecutarán en pull requests hacia `main` y en pushes a `main`.
   Jenkins deberá recibir esos eventos mediante su integración/webhook con
   GitHub; GitHub Actions usará los eventos del repositorio.
@@ -197,7 +201,7 @@ desarrollada en su propia rama y revisada mediante pull request.
   sesión ni se publicará en Docker Hub. En pushes a `main`, cada pipeline
   publicará `DOCKERHUB_NAMESPACE/api-notas:<commit-sha>` y
   `DOCKERHUB_NAMESPACE/api-notas:latest`, solo después de pasar todas las
-  etapas de calidad y smoke test.
+  etapas de calidad, smoke test y análisis Trivy.
 - En GitHub Actions los reportes se publicarán como checks/artefactos; Jenkins
   publicará JUnit y archivará cobertura mediante sus pasos `post`, también
   cuando falle una etapa posterior.
@@ -263,13 +267,18 @@ desarrollada en su propia rama y revisada mediante pull request.
 - **CA-11 — Reportes CI:** JUnit y cobertura quedan publicados/archivados en
   cada ejecución, incluso cuando fallan las pruebas, siempre que la plataforma
   haya podido generar los archivos.
-- **CA-12 — Calidad y smoke test CI:** un quality gate fallido en el servicio
-  asignado al pipeline o un smoke test HTTP fallido deja el pipeline en estado
-  fallido y bloquea la integración según la protección de rama.
+- **CA-12 — Calidad y escaneo CI:** un quality gate fallido, un smoke test
+  HTTP fallido o una vulnerabilidad HIGH/CRITICAL detectada por Trivy deja el
+  pipeline en estado fallido y bloquea la integración según la protección de
+  rama.
 - **CA-13 — Publicación segura:** desde `main`, ambos pipelines publican
   `DOCKERHUB_NAMESPACE/api-notas:<commit-sha>` y
   `DOCKERHUB_NAMESPACE/api-notas:latest` únicamente después de pasar pruebas,
-  quality gate y smoke test. Los PRs no publican y no hay despliegue.
+  quality gate, smoke test y análisis Trivy. Los PRs no publican y no hay
+  despliegue.
+- **CA-14 — Escaneo de imagen:** ambos pipelines usan Trivy 0.77.0 para
+  analizar vulnerabilidades de sistema operativo y librerías, fallan ante
+  hallazgos HIGH o CRITICAL y no ignoran vulnerabilidades sin fix disponible.
 
 ## 9. Riesgos y mitigaciones
 

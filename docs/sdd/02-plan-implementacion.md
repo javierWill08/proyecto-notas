@@ -22,7 +22,7 @@ request propios, desglosada en
 | 3 | T-03: Ampliar pruebas y cobertura | `feature/T-03-pruebas-junit-coverage` | Suite de pruebas, JUnit y umbral de cobertura |
 | 4 | T-04: Configurar Sonar | `feature/T-04-configurar-sonar` | Análisis de fuente con importación de LCOV |
 | 5 | T-05: Dockerizar la API | `feature/T-05-imagen-docker` | Imagen Node.js 24 validada con smoke test |
-| 6 | T-06: Automatizar CI con Jenkins y GitHub Actions | `feature/T-06-pipelines-ci` | Flujos equivalentes para pruebas, Sonar y Docker |
+| 6 | T-06: Automatizar CI con Jenkins y GitHub Actions | `feature/T-06-pipelines-ci` | Flujos equivalentes para pruebas, Sonar, Docker y Trivy |
 | Pendiente | D-01: Decidir uso de IaC | Por definir tras acordar alcance | No se implementa IaC hasta su aprobación |
 
 ## 3. Detalle por fase
@@ -90,17 +90,19 @@ peticiones HTTP de humo.
 
 Crear `.github/workflows/ci.yml` y `Jenkinsfile` con etapas equivalentes:
 checkout, Node.js 24, `npm ci`, pruebas/reportes, análisis Sonar y quality gate,
-build Docker y smoke test HTTP. GitHub Actions analizará con SonarCloud y
-Jenkins con SonarQube. Ambos se ejecutarán en pull requests hacia `main` y en
-cambios a `main`. En los PRs solo se construye y valida; después de un cambio
-en `main`, cada pipeline publicará a Docker Hub las etiquetas `<commit-sha>` y
-`latest`, únicamente si todas las validaciones pasan. Publicar JUnit/cobertura
-en cada plataforma incluso si falla una etapa posterior. Probar también el
-cleanup del contenedor después del smoke test.
+build Docker, smoke test HTTP y análisis Trivy 0.77.0 para vulnerabilidades de
+sistema operativo y librerías. HIGH y CRITICAL bloquean la publicación,
+incluidas vulnerabilidades sin fix disponible. GitHub Actions analizará con
+SonarCloud y Jenkins con SonarQube. Ambos se ejecutarán en pull requests hacia
+`main` y en cambios a `main`. En los PRs solo se construye y valida; después
+de un cambio en `main`, cada pipeline publicará a Docker Hub las etiquetas
+`<commit-sha>` y `latest`, únicamente si todas las validaciones pasan.
+Publicar JUnit/cobertura en cada plataforma incluso si falla una etapa
+posterior. Probar también el cleanup del contenedor después del smoke test.
 
 **Salida:** los dos pipelines dejan un estado de éxito solo si pasan pruebas,
-quality gate y smoke test; al pasar en `main`, publican la imagen etiquetada en
-Docker Hub. No despliegan la aplicación.
+quality gate, smoke test y escaneo Trivy; al pasar en `main`, publican la
+imagen etiquetada en Docker Hub. No despliegan la aplicación.
 
 **Condiciones previas:** T-01 a T-05 integradas; SonarCloud y SonarQube
 accesibles con sus credenciales configuradas en GitHub y Jenkins
