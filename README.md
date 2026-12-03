@@ -14,6 +14,27 @@ npm start
 
 El servidor escucha en http://localhost:3000. El puerto se puede cambiar con la variable de entorno `PORT`.
 
+## Docker
+
+Construye la imagen local y ejecuta el contenedor:
+
+```bash
+docker build -t api-notas:local .
+docker run --rm --name api-notas -p 3000:3000 api-notas:local
+```
+
+Comprueba las rutas desde otra terminal:
+
+```bash
+curl http://localhost:3000/
+curl "http://localhost:3000/media?notas=5,7,9"
+```
+
+Para usar otro puerto, configura `PORT` dentro del contenedor y mapea el mismo
+puerto, por ejemplo: `docker run --rm -p 8080:8080 -e PORT=8080
+api-notas:local`. La imagen usa Node.js 24, instala solo dependencias de
+producción y ejecuta como usuario no root; las pruebas y reportes no se copian.
+
 ## Rutas
 
 | Ruta | Ejemplo | Respuesta |
@@ -71,5 +92,5 @@ SonarQube (Jenkins), build y smoke test de Docker. Tras una ejecución exitosa
 en `main`, ambos publicarán la imagen en Docker Hub con etiquetas de commit y
 `latest`; los pull requests no publican.
 El despliegue está fuera de alcance y el uso de IaC sigue pendiente de
-decisión. El repositorio remoto ya existe; todavía no se han instalado
-dependencias ni implementado los pipelines.
+decisión. El repositorio remoto ya existe; todavía no se han implementado los
+pipelines.
