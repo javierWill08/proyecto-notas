@@ -30,7 +30,7 @@ request propios, desglosada en
 ### T-01: Configurar repositorio GitHub existente
 
 Utilizar el repositorio existente
-[javierWill08/proyecto-notas](https://github.com/javierWill08/proyecto-notas).
+[jviacode/proyecto-notas](https://github.com/jviacode/proyecto-notas).
 Verificar la rama principal y utilizar una rama de tarea para la configuración
 restante: descripción, instrucciones mínimas de contribución, reglas de
 protección disponibles y revisión por pull request. No incluir tokens ni
@@ -62,14 +62,20 @@ global mínima de 80 % para statements, branches, functions y lines.
 
 ### T-04: Configurar Sonar
 
-Añadir la configuración del proyecto para análisis de JavaScript, ubicación de
-pruebas y exclusiones de artefactos. Indicar la ruta del reporte LCOV.
-Documentar la ejecución local y la provisión de credenciales mediante entorno.
-No ejecutar el análisis de calidad definitivo hasta disponer de proveedor,
-URL, identificador y credenciales.
+Configurar análisis con SonarCloud en GitHub Actions y SonarQube en Jenkins.
+Definir en ambos servicios la fuente `src/`, las pruebas `tests/`, las
+exclusiones de artefactos y la importación de `coverage/lcov.info`. Documentar
+la ejecución local independiente de cada análisis y guardar sus tokens en los
+almacenes de secretos/credenciales correspondientes. SonarCloud ya tiene el
+proyecto `jviacode_proyecto-notas` en la organización `jviacode`; falta
+confirmar el resultado del quality gate, que aparece `Not computed` en la
+captura. SonarQube local está en `http://localhost:9000`, con clave
+`proyecto-notas` y quality gate predeterminado `Sonar way`. Jenkins debe usar
+una URL de SonarQube accesible desde su agente. Los pipelines sobrescribirán
+host/organización/clave cuando corresponda.
 
-**Salida:** Sonar puede analizar el proyecto e importar el reporte de cobertura
-generado por T-03.
+**Salida:** SonarCloud y SonarQube analizan el proyecto, importan el mismo
+reporte de cobertura generado por T-03 y validan cada uno su quality gate.
 
 ### T-05: Dockerizar la API
 
@@ -84,20 +90,22 @@ peticiones HTTP de humo.
 
 Crear `.github/workflows/ci.yml` y `Jenkinsfile` con etapas equivalentes:
 checkout, Node.js 24, `npm ci`, pruebas/reportes, análisis Sonar y quality gate,
-build Docker y smoke test HTTP. Ambos se ejecutarán en pull requests hacia
-`main` y en cambios a `main`. En los PRs solo se construye y valida; después de
-un cambio en `main`, cada pipeline publicará a Docker Hub las etiquetas
-`<commit-sha>` y `latest`, únicamente si todas las validaciones pasan. Publicar
-JUnit/cobertura en cada plataforma incluso si falla una etapa posterior.
-Probar también el cleanup del contenedor después del smoke test.
+build Docker y smoke test HTTP. GitHub Actions analizará con SonarCloud y
+Jenkins con SonarQube. Ambos se ejecutarán en pull requests hacia `main` y en
+cambios a `main`. En los PRs solo se construye y valida; después de un cambio
+en `main`, cada pipeline publicará a Docker Hub las etiquetas `<commit-sha>` y
+`latest`, únicamente si todas las validaciones pasan. Publicar JUnit/cobertura
+en cada plataforma incluso si falla una etapa posterior. Probar también el
+cleanup del contenedor después del smoke test.
 
 **Salida:** los dos pipelines dejan un estado de éxito solo si pasan pruebas,
 quality gate y smoke test; al pasar en `main`, publican la imagen etiquetada en
 Docker Hub. No despliegan la aplicación.
 
-**Condiciones previas:** T-01 a T-05 integradas; servicio Sonar accesible;
-credenciales configuradas en GitHub y Jenkins; integración/webhook GitHub con
-Jenkins operativo; namespace y repositorio Docker Hub confirmados.
+**Condiciones previas:** T-01 a T-05 integradas; SonarCloud y SonarQube
+accesibles con sus credenciales configuradas en GitHub y Jenkins
+respectivamente; integración/webhook GitHub con Jenkins operativo; namespace
+y repositorio Docker Hub confirmados.
 
 ### D-01: Decidir uso de IaC (pendiente)
 
@@ -129,7 +137,8 @@ Docker Hub se verifica después de una ejecución exitosa en `main`.
 Confirmar además:
 
 - `reports/junit.xml` es un reporte XML válido.
-- `coverage/lcov.info` existe y Sonar lo importa.
+- `coverage/lcov.info` existe y SonarCloud y SonarQube lo importan en sus
+  respectivos análisis.
 - La cobertura cumple los umbrales acordados.
 - `/` y `/media?notas=5,7,9` responden correctamente desde el contenedor.
 - Jenkins y GitHub Actions ejecutan el flujo completo y publican los reportes.
@@ -137,6 +146,7 @@ Confirmar además:
   `main` y después de superar las validaciones.
 - No se versionaron secretos ni artefactos generados.
 
-El comando `npx sonar-scanner` requiere que el scanner y el servicio Sonar
-seleccionado estén disponibles. La URL, la clave de proyecto y el token se
-configuran en el entorno, no en el repositorio.
+Ejecutar `npx sonar-scanner` localmente contra el SonarQube configurado en
+`sonar-project.properties`. Para CI, sobrescribir URL/organización y clave de
+proyecto según el servicio asignado y proporcionar los tokens desde el entorno.
+SonarCloud se usa en GitHub Actions y SonarQube en Jenkins.

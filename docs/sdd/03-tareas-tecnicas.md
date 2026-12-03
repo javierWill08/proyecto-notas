@@ -6,7 +6,7 @@ Cada tarea se trabaja en la rama indicada y se integra mediante pull request a
 ## T-01: Configurar repositorio GitHub existente
 
 - **Rama:** `feature/T-01-repositorio-github`
-- **Repositorio:** [javierWill08/proyecto-notas](https://github.com/javierWill08/proyecto-notas).
+- **Repositorio:** [jviacode/proyecto-notas](https://github.com/jviacode/proyecto-notas).
 - **Dependencia:** repositorio remoto ya creado.
 - [ ] Verificar el remoto, acceso y rama principal del repositorio.
 - [ ] Confirmar nombre, propietario y visibilidad del repositorio.
@@ -53,16 +53,33 @@ Cada tarea se trabaja en la rama indicada y se integra mediante pull request a
 ## T-04: Configurar Sonar
 
 - **Rama:** `feature/T-04-configurar-sonar`
-- **Dependencia:** T-03 integrada y proveedor/URL/clave de proyecto acordados.
-- [ ] Añadir la configuración Sonar con fuente `src/` y pruebas `tests/`.
-- [ ] Configurar la importación de `coverage/lcov.info`.
-- [ ] Excluir `node_modules/`, `coverage/` y `reports/` de fuentes analizadas.
-- [ ] Documentar cómo ejecutar el análisis y suministrar el token desde el
-  entorno.
-- [ ] Ejecutar análisis si el servicio y credenciales están disponibles.
-- **Validación:** la configuración reconoce el LCOV de T-03 y no contiene
-  credenciales. Si el servicio no está disponible, registrar el análisis
-  remoto como pendiente y validar localmente los parámetros disponibles.
+- **Dependencia:** T-03 integrada y asignación de servicios confirmada:
+  SonarCloud para GitHub Actions y SonarQube para Jenkins.
+- [x] Confirmar SonarQube local en `http://localhost:9000`, proyecto
+  `proyecto-notas` y quality gate predeterminado `Sonar way`.
+- [x] Confirmar proyecto SonarCloud en `https://sonarcloud.io`, organización
+  `jviacode` y clave `jviacode_proyecto-notas`.
+- [x] Crear `sonar-project.properties` con identificación local, rutas de
+  fuente/pruebas, servidor local, importación de LCOV y exclusiones.
+- [ ] Configurar el análisis de SonarCloud para GitHub Actions.
+- [ ] Configurar el análisis de SonarQube para Jenkins.
+- [x] Definir `src/` como fuente, `tests/` como pruebas e importar
+  `coverage/lcov.info` en la configuración común.
+- [x] Excluir `node_modules/`, `coverage/` y `reports/` de fuentes analizadas.
+- [ ] Pasar organización/clave conocidas de SonarCloud y los ajustes propios
+  de cada servicio desde el pipeline. Jenkins debe usar un endpoint SonarQube
+  accesible desde su agente, no asumir que `localhost` apunta al servidor;
+  mantener secretos fuera del archivo de propiedades.
+- [ ] Guardar token de SonarCloud en GitHub Actions Secrets y credencial de
+  SonarQube en el almacén de Jenkins.
+- [ ] Documentar la ejecución local y mantener credenciales fuera del
+  repositorio.
+- [ ] Ejecutar el análisis local en SonarQube y validar su quality gate.
+- [ ] Ejecutar el análisis de SonarCloud y validar su quality gate cuando esté
+  disponible su token.
+- **Validación:** cada servicio importa LCOV y asocia el análisis al commit/PR
+  correcto; no se versionan credenciales. Si un servicio no está disponible,
+  registrar ese análisis remoto como pendiente.
 
 ## T-05: Dockerizar la API
 

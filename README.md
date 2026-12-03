@@ -59,16 +59,17 @@ La especificación y el plan de trabajo para el repositorio GitHub, las
 dependencias, Jest/JUnit, cobertura, Sonar y Docker se encuentran en
 [`docs/sdd/`](docs/sdd/):
 
-- Repositorio remoto: [javierWill08/proyecto-notas](https://github.com/javierWill08/proyecto-notas)
+- Repositorio remoto: [jviacode/proyecto-notas](https://github.com/jviacode/proyecto-notas)
 - [Especificación SDD de la API](docs/sdd/01-especificacion-sdd-api-notas.md)
 - [Plan de implementación](docs/sdd/02-plan-implementacion.md)
 - [Tareas técnicas y ramas](docs/sdd/03-tareas-tecnicas.md)
 
 Cada tarea debe desarrollarse en su propia rama y llegar a `main` mediante un
 pull request. El alcance ahora incluye pipelines equivalentes de Jenkins y
-GitHub Actions para automatizar pruebas/reportes, Sonar, build y smoke test de
-Docker. Tras una ejecución exitosa en `main`, ambos publicarán la imagen en
-Docker Hub con etiquetas de commit y `latest`; los pull requests no publican.
+GitHub Actions para automatizar pruebas/reportes, SonarCloud (GitHub Actions),
+SonarQube (Jenkins), build y smoke test de Docker. Tras una ejecución exitosa
+en `main`, ambos publicarán la imagen en Docker Hub con etiquetas de commit y
+`latest`; los pull requests no publican.
 El despliegue está fuera de alcance y el uso de IaC sigue pendiente de
 decisión. El repositorio remoto ya existe; todavía no se han instalado
 dependencias ni implementado los pipelines.
